@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD Review · 数据契约规格说明 v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f5;
+    --bg-elevated: #ffffff;
+    --bg-subtle: #f3f1ea;
+    --bg-code: #1a1815;
+    --bg-code-text: #e7e5e0;
+    --border: #e3dfd2;
+    --border-strong: #c9c4b3;
+    --text: #1c1a14;
+    --text-secondary: #605c4f;
+    --text-tertiary: #8e8a7c;
+    --accent: #c2410c;
+    --accent-bg: #fef3ee;
+    --accent-border: #fcd9c4;
+    --green: #14532d;
+    --green-bg: #ecfdf5;
+    --green-border: #86efac;
+    --red: #991b1b;
+    --red-bg: #fef2f2;
+    --red-border: #fca5a5;
+    --yellow: #713f12;
+    --yellow-bg: #fefce8;
+    --yellow-border: #fcd34d;
+    --blue: #1e3a8a;
+    --blue-bg: #eff6ff;
+    --blue-border: #93c5fd;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  /* ===== Typography ===== */
+  .display { font-family: 'Instrument Sans', sans-serif; letter-spacing: -0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  h1, h2, h3, h4 {
+    font-family: 'Instrument Sans', sans-serif;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--text);
+  }
+
+  h1 { font-size: 56px; font-weight: 600; line-height: 1.1; }
+  h2 { font-size: 32px; font-weight: 600; line-height: 1.2; margin-bottom: 8px; }
+  h3 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 32px 0 12px; }
+  h4 { font-size: 15px; font-weight: 600; line-height: 1.4; margin: 24px 0 8px; }
+
+  p { margin: 0 0 16px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ===== Layout ===== */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* ===== Cover ===== */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, var(--accent-bg) 0%, transparent 70%);
+    opacity: 0.6;
+    z-index: 0;
+  }
+
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    position: relative;
+    z-index: 1;
+  }
+
+  .doc-mark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+  }
+
+  .doc-mark .accent { color: var(--accent); font-weight: 600; }
+
+  .cover-content {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+  }
+
+  .cover h1 {
+    margin-bottom: 16px;
+  }
+
+  .cover-sub {
+    font-size: 22px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    line-height: 1.4;
+    margin-bottom: 32px;
+    max-width: 560px;
+  }
+
+  .cover-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+
+  .meta-item .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-bottom: 4px;
+  }
+
+  .meta-item .meta-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ===== Section ===== */
+  section {
+    padding: 96px 0;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  section:last-of-type {
+    border-bottom: none;
+  }
+
+  .section-header {
+    margin-bottom: 48px;
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    padding-top: 14px;
+    min-width: 48px;
+    letter-spacing: 0.02em;
+  }
+
+  .section-title {
+    flex: 1;
+  }
+
+  .section-title h2 {
+    margin-bottom: 8px;
+  }
+
+  .section-subtitle {
+    color: var(--text-secondary);
+    font-size: 16px;
+    max-width: 640px;
+  }
+
+  /* ===== Content blocks ===== */
+  .content {
+    margin-left: 80px;
+    max-width: 800px;
+  }
+
+  /* ===== Callout ===== */
+  .callout {
+    padding: 16px 20px;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-bg);
+    margin: 24px 0;
+    font-size: 14px;
+  }
+
+  .callout-title {
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+
+  .callout-green {
+    border-color: var(--green);
+    background: var(--green-bg);
+  }
+  .callout-green .callout-title { color: var(--green); }
+
+  .callout-blue {
+    border-color: var(--blue);
+    background: var(--blue-bg);
+  }
+  .callout-blue .callout-title { color: var(--blue); }
+
+  /* ===== Principle Cards ===== */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .principle {
+    padding: 24px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .principle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(28, 26, 20, 0.06);
+    border-color: var(--border-strong);
+  }
+
+  .principle-num {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--accent);
+    opacity: 0.25;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .principle h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    padding-right: 40px;
+  }
+
+  .principle p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ===== Architecture diagram ===== */
+  .arch-diagram {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px 32px;
+    margin: 32px 0;
+    overflow-x: auto;
+  }
+
+  .arch-flow {
+    display: grid;
+    grid-template-columns: 200px 80px 1fr 80px 200px;
+    gap: 0;
+    align-items: center;
+    min-width: 880px;
+  }
+
+  .arch-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .arch-box {
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .arch-box .box-title {
+    font-weight: 600;
+    font-family: 'Instrument Sans', sans-serif;
+    margin-bottom: 2px;
+  }
+
+  .arch-box .box-sub {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .arch-box.input { border-color: var(--blue-border); background: var(--blue-bg); }
+  .arch-box.input .box-sub { color: var(--blue); opacity: 0.7; }
+
+  .arch-box.output { border-color: var(--green-border); background: var(--green-bg); }
+  .arch-box.output .box-sub { color: var(--green); opacity: 0.7; }
+
+  .arch-box.state { border-color: var(--accent-border); background: var(--accent-bg); }
+  .arch-box.state .box-sub { color: var(--accent); opacity: 0.7; }
+
+  .arch-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .arch-arrow svg {
+    width: 100%;
+    height: 24px;
+  }
+
+  .arch-ai {
+    text-align: center;
+    padding: 16px;
+    background: var(--text);
+    color: white;
+    border-radius: 12px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    position: relative;
+  }
+
+  .arch-ai .ai-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  /* ===== Schema Card ===== */
+  .schema-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 32px 0;
+  }
+
+  .schema-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .schema-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text);
+  }
+
+  .schema-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .schema-tag.immutable {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid var(--green-border);
+  }
+
+  .schema-tag.mutable {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .schema-body {
+    padding: 24px 32px;
+  }
+
+  /* ===== Field Table ===== */
+  .fields {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+
+  .fields th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fields td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .fields tr:last-child td {
+    border-bottom: none;
+  }
+
+  .fields .field-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .fields .field-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .fields .field-req {
+    text-align: center;
+  }
+
+  .fields .field-req .req {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .fields .field-req .opt {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .fields .field-desc {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  .fields .field-desc .nested-marker {
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--text-tertiary);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== Code blocks ===== */
+  pre {
+    background: var(--bg-code);
+    color: var(--bg-code-text);
+    padding: 20px 24px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    margin: 16px 0;
+    border: 1px solid #2a2722;
+  }
+
+  pre code { font-family: inherit; }
+
+  /* Subtle syntax highlight */
+  pre .k { color: #d4af75; }      /* keyword: blue-ish */
+  pre .s { color: #8fb27a; }      /* string */
+  pre .n { color: #cb8060; }      /* number */
+  pre .c { color: #6b6660; font-style: italic; } /* comment */
+  pre .p { color: #b0a89b; }      /* punctuation */
+  pre .key { color: #c9bda8; }    /* json key */
+
+  /* ===== Inline code ===== */
+  code:not(pre code) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    padding: 1px 6px;
+    background: var(--bg-subtle);
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  /* ===== UI mapping ===== */
+  .ui-map {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+    margin: 24px 0;
+    padding: 20px 24px;
+    background: var(--bg-subtle);
+    border-radius: 10px;
+  }
+
+  .ui-map-side {
+    text-align: center;
+  }
+
+  .ui-map-side .side-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+  }
+
+  .ui-map-side .side-content {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .ui-map-arrow {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+  }
+
+  /* ===== Two columns ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0;
+  }
+
+  /* ===== Quote block ===== */
+  blockquote {
+    margin: 16px 0;
+    padding: 0 0 0 20px;
+    border-left: 2px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-style: normal;
+    font-size: 14px;
+  }
+
+  blockquote .quote-source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  /* ===== TOC sidebar ===== */
+  .toc {
+    position: fixed;
+    left: 24px;
+    top: 80px;
+    width: 220px;
+    padding: 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    box-shadow: 0 4px 16px rgba(28, 26, 20, 0.04);
+    z-index: 100;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+
+  .toc-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .toc-list { list-style: none; padding: 0; margin: 0; }
+  .toc-list li { margin: 4px 0; }
+  .toc-list a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: block;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .toc-list a:hover {
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .toc-list .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-tertiary);
+    font-size: 10px;
+    margin-right: 6px;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    padding: 64px 0;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+
+  footer .mono { color: var(--text-secondary); }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 1280px) {
+    .toc { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .container { padding: 0 24px; }
+    h1 { font-size: 40px; }
+    .content { margin-left: 0; }
+    .principles { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .section-header { flex-direction: column; gap: 16px; }
+    .section-num { padding-top: 0; }
+  }
+
+  /* ===== Helpers ===== */
+  .accent { color: var(--accent); }
+  .text-secondary { color: var(--text-secondary); }
+  .text-tertiary { color: var(--text-tertiary); }
+  .small { font-size: 13px; }
+  .em { font-style: italic; }
+
+  /* Bullet list */
+  ul.tidy {
+    margin: 12px 0;
+    padding-left: 20px;
+  }
+  ul.tidy li {
+    margin: 6px 0;
+    line-height: 1.6;
+  }
+
+  /* ID example pill */
+  .id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .id-pill .id-part {
+    color: var(--text-secondary);
+  }
+  .id-pill .id-part.section { color: var(--blue); font-weight: 600; }
+  .id-pill .id-part.slug { color: var(--accent); font-weight: 600; }
+  .id-pill .id-part.hash { color: var(--green); font-weight: 600; }
+  .id-pill .id-sep { color: var(--text-tertiary); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOC Sidebar
+     ============================================================ -->
+<nav class="toc">
+  <div class="toc-label">Contents</div>
+  <ul class="toc-list">
+    <li><a href="#cover"><span class="toc-num">00</span>封面</a></li>
+    <li><a href="#principles"><span class="toc-num">01</span>设计原则</a></li>
+    <li><a href="#overview"><span class="toc-num">02</span>数据架构总览</a></li>
+    <li><a href="#prd-doc"><span class="toc-num">03</span>PRDDocument</a></li>
+    <li><a href="#section-changes"><span class="toc-num">04</span>SectionChanges</a></li>
+    <li><a href="#global-changes"><span class="toc-num">05</span>GlobalChanges</a></li>
+    <li><a href="#design-anno"><span class="toc-num">06</span>DesignAnnotations</a></li>
+    <li><a href="#review-state"><span class="toc-num">07</span>ReviewState</a></li>
+    <li><a href="#lifecycle"><span class="toc-num">08</span>变更生命周期</a></li>
+    <li><a href="#block-id"><span class="toc-num">09</span>Block ID 策略</a></li>
+    <li><a href="#consistency"><span class="toc-num">10</span>一致性校验</a></li>
+    <li><a href="#dataflow"><span class="toc-num">11</span>完整数据流</a></li>
+  </ul>
+</nav>
+
+<!-- ============================================================
+     COVER
+     ============================================================ -->
+<section class="cover" id="cover" style="border-bottom: none;">
+  <div class="container">
+    <div class="cover-top">
+      <div class="doc-mark">
+        Specification · <span class="accent">v0.2</span>
+      </div>
+      <div class="doc-mark">PRD Review Tool</div>
+    </div>
+
+    <div class="cover-content">
+      <h1>数据契约<br>规格说明</h1>
+      <p class="cover-sub">
+        定义 AI 输出与 UI 渲染之间的稳定接口。
+        本文档面向产品、设计、开发与测试，描述工具的 5 份核心数据结构、字段含义、与界面的对应关系。
+      </p>
+    </div>
+
+    <div class="cover-meta container" style="padding: 0;">
+      <div class="meta-item">
+        <div class="meta-label">Document</div>
+        <div class="meta-value">PRD-Review-Schema-Spec</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Version</div>
+        <div class="meta-value">0.2 · 草案</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Status</div>
+        <div class="meta-value">v0.2 集中同步完成</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Companion Files</div>
+        <div class="meta-value mono" style="font-size: 13px;">Schema.ts · Demo.jsx · CHANGELOG.md</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     01 · 设计原则
+     ============================================================ -->
+<section id="principles">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-title">
+        <h2>设计原则</h2>
+        <p class="section-subtitle">
+          五条不可妥协的原则。所有 schema 字段、所有 ID 规则、所有边界处理，
+          都从这五条原则推导而来。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+      <div class="principles">
+
+        <div class="principle">
+          <div class="principle-num">01</div>
+          <h3>关注点分离</h3>
+          <p>
+            PRD 内容、段内变更、全局变更、设计标注、用户状态 ——
+            5 份数据各自独立成文件，通过 ID 互相引用，互不嵌入。
+            修改一份不连带破坏其他份。
+          </p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">02</div>
+          <h3>引用而非嵌入</h3>
+          <p>
+            Change 通过 <code>target.blockId</code> 引用 PRD 中的具体段落，
+            而不是复制段落内容。设计图标注通过 <code>linkedChangeIds</code>
+            引用变更。引用断裂可被检测到，复制无法。
+          </p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">03</div>
+          <h3>Markdown 主轨，HTML 副留底</h3>
+          <p>
+            AI 处理流程基于 Markdown（无上下文污染、跨平台、AI 友好）。
+            原始 HTML 仅作为可选 <code>sourceHtml</code> 字段保留，
+            供"看原文格式"功能使用，不参与 AI 处理。
+          </p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">04</div>
+          <h3>Block ID 双重稳定</h3>
+          <p>
+            Block ID 格式：<span class="id-pill"><span class="id-part">blk-</span><span class="id-part section">3</span><span class="id-sep">-</span><span class="id-part slug">message</span><span class="id-sep">@</span><span class="id-part hash">a7f3</span></span>。
+            路径部分人类可读，哈希部分内容稳定。即使 PRD 微调，
+            内容不变的块 ID 也不变。
+          </p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">05</div>
+          <h3>AI 产物批量不可变 · 单点可改</h3>
+          <p>
+            4 份 AI JSON 不会整份重新生成（保护 ID 引用稳定），但有 4 个单点修改入口：
+            <strong>单点讨论</strong>（改 1 个 change）、
+            <strong>段内重新分诊</strong>（替换 1 段的 changes）、
+            <strong>全局重新分诊</strong>（替换 globalChanges）、
+            <strong>用户手动新增</strong>。
+            被替换的 change 归档而非删除。
+          </p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">06</div>
+          <h3>校验先行</h3>
+          <p>
+            每份数据进入工具前都用 Zod schema 校验。AI 输出格式错乱、
+            存档版本不匹配、跨文件引用失效 —— 都在数据入口拦截，
+            而不是等 UI 崩溃才发现。
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     02 · 数据架构总览
+     ============================================================ -->
+<section id="overview">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">
+        <h2>数据架构总览</h2>
+        <p class="section-subtitle">
+          从原始输入到 UI 渲染的完整链路。AI 处于中间作为生产者，
+          产出 4 份不可变 JSON。用户操作产生第 5 份可变状态。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px; max-width: none;">
+
+      <div class="arch-diagram">
+        <div class="arch-flow">
+
+          <!-- Inputs -->
+          <div class="arch-col">
+            <div class="arch-box input">
+              <div class="box-title">PRD 文档</div>
+              <div class="box-sub">.pdf / .md / 飞书导出</div>
+            </div>
+            <div class="arch-box input">
+              <div class="box-title">设计稿</div>
+              <div class="box-sub">Figma MCP</div>
+            </div>
+            <div class="arch-box input">
+              <div class="box-title">辅助材料</div>
+              <div class="box-sub">会议纪要 / 评论 / 口述</div>
+            </div>
+          </div>
+
+          <div class="arch-arrow">
+            <svg viewBox="0 0 80 24"><path d="M0 12 L70 12 M62 6 L72 12 L62 18" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            <span>parse</span>
+          </div>
+
+          <!-- AI processor -->
+          <div>
+            <div class="arch-ai">
+              AI 处理引擎
+              <div class="ai-sub">分诊 · 切分 · 生成变更 · 抽取引用</div>
+            </div>
+          </div>
+
+          <div class="arch-arrow">
+            <svg viewBox="0 0 80 24"><path d="M0 12 L70 12 M62 6 L72 12 L62 18" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            <span>output</span>
+          </div>
+
+          <!-- Outputs -->
+          <div class="arch-col">
+            <div class="arch-box output">
+              <div class="box-title">PRDDocument</div>
+              <div class="box-sub">prd.json</div>
+            </div>
+            <div class="arch-box output">
+              <div class="box-title">SectionChanges</div>
+              <div class="box-sub">changes-sec3.json</div>
+            </div>
+            <div class="arch-box output">
+              <div class="box-title">GlobalChanges</div>
+              <div class="box-sub">global-changes.json</div>
+            </div>
+            <div class="arch-box output">
+              <div class="box-title">DesignAnnotations</div>
+              <div class="box-sub">design-anno.json</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 80px 1fr; gap: 16px; align-items: center;">
+          <div class="arch-box" style="background: var(--bg);">
+            <div class="box-title">UI · React App</div>
+            <div class="box-sub">读 4 份 JSON 渲染界面</div>
+          </div>
+          <div class="arch-arrow">
+            <svg viewBox="0 0 80 24"><path d="M0 12 L70 12 M62 6 L72 12 L62 18 M70 12 L0 12 M8 6 L0 12 L8 18" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            <span>read · write</span>
+          </div>
+          <div class="arch-box state">
+            <div class="box-title">ReviewState</div>
+            <div class="box-sub">IndexedDB · 实时同步</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">为什么分成 5 份</div>
+        合并成一份大 JSON 看似简单，但有三个不可接受的后果：①AI 一次性生成几千行 JSON 容易出错；②任何小修改都要重写整份；③不同生命周期数据混杂（AI 产物 vs 用户状态）。分开后每份职责明确、可独立校验、可独立缓存。
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     03 · PRDDocument
+     ============================================================ -->
+<section id="prd-doc">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">
+        <h2>PRDDocument</h2>
+        <p class="section-subtitle">
+          AI 解析 PRD 原始文档后产出的结构化树。
+          这是工具的"主载体"——所有变更都挂在这棵树的节点上。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <div class="schema-card">
+        <div class="schema-header">
+          <div class="schema-name">PRDDocument</div>
+          <span class="schema-tag immutable">不可变 · AI 产出</span>
+        </div>
+        <div class="schema-body">
+
+          <h4>顶层字段</h4>
+          <table class="fields">
+            <thead>
+              <tr><th style="width: 22%;">字段</th><th style="width: 24%;">类型</th><th style="width: 8%;">必选</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">schemaVersion</td>
+                <td class="field-type">"0.1"</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">Schema 版本号，向后兼容用</td>
+              </tr>
+              <tr>
+                <td class="field-name">meta</td>
+                <td class="field-type">PRDMeta</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">PRD 元信息：标题、版本、来源 URL、作者、辅助材料</td>
+              </tr>
+              <tr>
+                <td class="field-name">sections</td>
+                <td class="field-type">PRDSection[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">章节树，每个 section 是一个一级模块</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>PRDSection</h4>
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">"sec-{num}"</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">段 ID，格式 <code>sec-3</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">num</td>
+                <td class="field-type">number</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">段序号（原 PRD 中的章节编号）</td>
+              </tr>
+              <tr>
+                <td class="field-name">title</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">章节标题，如 "作者打赏"</td>
+              </tr>
+              <tr>
+                <td class="field-name">blocks</td>
+                <td class="field-type">PRDBlock[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">该段内的内容块（段落 / 列表 / 表格 / 代码块）</td>
+              </tr>
+              <tr>
+                <td class="field-name">mvpStatus</td>
+                <td class="field-type">'in' | 'out' | ...</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">MVP 范围内的状态标识</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>PRDBlock（6 种类型，discriminated union）</h4>
+          <p class="text-secondary small" style="margin-top: 8px;">
+            每个 block 都有 <code>id</code>（唯一锚点）、<code>parentId</code>（树关系）、<code>sourceHtml</code>（原始 HTML 副留底）。下面是不同 <code>type</code> 的专属字段：
+          </p>
+          <table class="fields">
+            <thead>
+              <tr><th>type</th><th>专属字段</th><th>用途</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">paragraph</td>
+                <td class="field-type">text: Markdown</td>
+                <td class="field-desc">普通段落</td>
+              </tr>
+              <tr>
+                <td class="field-name">heading</td>
+                <td class="field-type">level: 2-4, text</td>
+                <td class="field-desc">子章节标题（如 "Take rate"）</td>
+              </tr>
+              <tr>
+                <td class="field-name">list</td>
+                <td class="field-type">ordered, items[]</td>
+                <td class="field-desc">列表（可嵌套子列表）</td>
+              </tr>
+              <tr>
+                <td class="field-name">table</td>
+                <td class="field-type">headers[], rows[][]</td>
+                <td class="field-desc">表格（如埋点表）</td>
+              </tr>
+              <tr>
+                <td class="field-name">code</td>
+                <td class="field-type">language, text</td>
+                <td class="field-desc">代码块</td>
+              </tr>
+              <tr>
+                <td class="field-name accent">image</td>
+                <td class="field-type">src, alt, caption?,<br>width?, height?, sourceRef?</td>
+                <td class="field-desc"><span class="accent">v0.2</span> · PRD 正文内嵌图（产品截图、流程图、状态机）<br><span class="text-tertiary small">设计稿走 DesignAnnotations 流程，不用 ImageBlock</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>样例：Rezo Coin 第 3 节·作者打赏</h4>
+<pre><code><span class="p">{</span>
+  <span class="key">"id"</span><span class="p">:</span> <span class="s">"sec-3"</span><span class="p">,</span>
+  <span class="key">"num"</span><span class="p">:</span> <span class="n">3</span><span class="p">,</span>
+  <span class="key">"title"</span><span class="p">:</span> <span class="s">"作者打赏"</span><span class="p">,</span>
+  <span class="key">"mvpStatus"</span><span class="p">:</span> <span class="s">"in-with-changes"</span><span class="p">,</span>
+  <span class="key">"blocks"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="key">"id"</span><span class="p">:</span> <span class="s">"blk-3-intro@a8f2"</span><span class="p">,</span>
+      <span class="key">"type"</span><span class="p">:</span> <span class="s">"paragraph"</span><span class="p">,</span>
+      <span class="key">"text"</span><span class="p">:</span> <span class="s">"他人个人主页，在关注按钮右侧增加按钮 `Donate`"</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="key">"id"</span><span class="p">:</span> <span class="s">"blk-3-panel@c4d1"</span><span class="p">,</span>
+      <span class="key">"type"</span><span class="p">:</span> <span class="s">"list"</span><span class="p">,</span>
+      <span class="key">"ordered"</span><span class="p">:</span> <span class="k">false</span><span class="p">,</span>
+      <span class="key">"items"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+          <span class="key">"id"</span><span class="p">:</span> <span class="s">"blk-3-amount@e7b8"</span><span class="p">,</span>
+          <span class="key">"text"</span><span class="p">:</span> <span class="s">"选择金额"</span><span class="p">,</span>
+          <span class="key">"children"</span><span class="p">:</span> <span class="p">[</span> <span class="c">/* 嵌套列表 */</span> <span class="p">]</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+          <span class="key">"id"</span><span class="p">:</span> <span class="s">"blk-3-message@a7f3"</span><span class="p">,</span>
+          <span class="key">"text"</span><span class="p">:</span> <span class="s">"留言（可选）"</span><span class="p">,</span>
+          <span class="key">"sourceHtml"</span><span class="p">:</span> <span class="s">"&lt;li&gt;&lt;strong&gt;留言&lt;/strong&gt;（可选）&lt;/li&gt;"</span>
+        <span class="p">}</span>
+      <span class="p">]</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></code></pre>
+
+          <h4>与 UI 的对应</h4>
+          <div class="ui-map">
+            <div class="ui-map-side">
+              <div class="side-label">数据</div>
+              <div class="side-content">
+                每个 <code>PRDSection</code> 渲染为主区一个大块<br>
+                每个 <code>PRDBlock</code> 渲染为一段可被变更挂载的元素
+              </div>
+            </div>
+            <div class="ui-map-arrow">→</div>
+            <div class="ui-map-side">
+              <div class="side-label">UI</div>
+              <div class="side-content">
+                <strong>MainContent</strong> 区域<br>
+                <strong>LeftSidebar</strong> 段列表<br>
+                <strong>GlobalView</strong> 章节网格
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     04 · SectionChanges
+     ============================================================ -->
+<section id="section-changes">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-title">
+        <h2>SectionChanges</h2>
+        <p class="section-subtitle">
+          段内变更集合。AI 针对某段 PRD 生成的所有改动建议（删除/新增/修改/移动/TBD），
+          每个变更通过 blockId 挂到 PRDDocument 的具体节点上。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <div class="schema-card">
+        <div class="schema-header">
+          <div class="schema-name">Change</div>
+          <span class="schema-tag immutable">不可变 · AI 产出</span>
+        </div>
+        <div class="schema-body">
+
+          <h4>核心字段</h4>
+          <table class="fields">
+            <thead>
+              <tr><th style="width: 18%;">字段</th><th style="width: 28%;">类型</th><th style="width: 8%;">必选</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">"c{n}"</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">变更 ID，如 <code>c1</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">sectionId</td>
+                <td class="field-type">"sec-{n}"</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">所属段</td>
+              </tr>
+              <tr>
+                <td class="field-name">type</td>
+                <td class="field-type">delete | add | modify<br>| move | tbd</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">变更类型（决定 payload 形态、UI 视觉编码）</td>
+              </tr>
+              <tr>
+                <td class="field-name">priority</td>
+                <td class="field-type">high | medium | low</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">优先级，🔴 阻塞测试 / 🟡 重要 / 🟢 可后补</td>
+              </tr>
+              <tr>
+                <td class="field-name">label</td>
+                <td class="field-type">string (≤40)</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">简短定位标识，如 "留言段"。不重复描述变更内容</td>
+              </tr>
+              <tr>
+                <td class="field-name">target</td>
+                <td class="field-type">{ blockId, position? }</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">挂载位置：指向 PRDDocument 中的某个 block</td>
+              </tr>
+              <tr>
+                <td class="field-name">payload</td>
+                <td class="field-type">ChangePayload</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">变更内容，结构根据 type 不同（见下表）</td>
+              </tr>
+              <tr>
+                <td class="field-name">quotes</td>
+                <td class="field-type">Quote[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">原文依据。<strong>至少 1 条</strong>。AI 不能凭空提议，必须引用</td>
+              </tr>
+              <tr>
+                <td class="field-name">affects</td>
+                <td class="field-type">Affect[]</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">跨段波及。如 c1 删除会影响设计图和埋点</td>
+              </tr>
+              <tr>
+                <td class="field-name">dependsOn</td>
+                <td class="field-type">"c{n}"</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">依赖另一个 change，如 c3 依赖 c2</td>
+              </tr>
+              <tr style="background: var(--accent-bg);">
+                <td class="field-name accent">origin</td>
+                <td class="field-type">ai-initial | ai-regenerated<br>| user-added</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc"><span class="accent">v0.2</span> · 变更来源。默认 ai-initial</td>
+              </tr>
+              <tr style="background: var(--accent-bg);">
+                <td class="field-name accent">archivedReason</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc"><span class="accent">v0.2</span> · 被归档时的原因说明（仅 status=archived 时有）</td>
+              </tr>
+              <tr style="background: var(--accent-bg);">
+                <td class="field-name accent">replacedBy</td>
+                <td class="field-type">ChangeId[]</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc"><span class="accent">v0.2</span> · 被替换为哪些新 change（审计追溯用）</td>
+              </tr>
+              <tr style="background: var(--accent-bg);">
+                <td class="field-name accent">cascadePolicy</td>
+                <td class="field-type">silent | prompt | auto-undo</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc"><span class="accent">v0.2</span> · dependsOn 状态变化时的连带策略</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>5 种 payload 形态</h4>
+          <table class="fields">
+            <thead>
+              <tr><th>type</th><th>payload 字段</th><th>UI 视觉</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">delete</td>
+                <td class="field-type">(无)</td>
+                <td class="field-desc"><span style="color: var(--red); font-family: 'JetBrains Mono', monospace; font-weight: 700;">−</span> 红底划线 · 被删的就是 target block</td>
+              </tr>
+              <tr>
+                <td class="field-name">add</td>
+                <td class="field-type">content: Block | string</td>
+                <td class="field-desc"><span style="color: var(--green); font-family: 'JetBrains Mono', monospace; font-weight: 700;">+</span> 绿底 · 在 target block 前/后/内 插入新内容</td>
+              </tr>
+              <tr>
+                <td class="field-name">modify</td>
+                <td class="field-type">oldContent, newContent</td>
+                <td class="field-desc"><span style="color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 700;">±</span> 上下两块（红+绿） · git diff 风格</td>
+              </tr>
+              <tr>
+                <td class="field-name">move</td>
+                <td class="field-type">toPosition: { ... }</td>
+                <td class="field-desc"><span style="color: var(--blue); font-family: 'JetBrains Mono', monospace; font-weight: 700;">↕</span> 蓝底 · 原位标记 + 新位置预览</td>
+              </tr>
+              <tr>
+                <td class="field-name">tbd</td>
+                <td class="field-type">question?, options?</td>
+                <td class="field-desc"><span style="color: var(--yellow); font-family: 'JetBrains Mono', monospace;">?</span> 黄色 dashed · inline TBD 标记</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>Quote（原文依据）</h4>
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">source</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">来源描述："PRD 评论 · Neo Yin · 5/12 16:13"</td>
+              </tr>
+              <tr>
+                <td class="field-name">sourceType</td>
+                <td class="field-type">user | comment | meeting<br>| prd | ai</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">来源类型（影响 UI 图标）</td>
+              </tr>
+              <tr>
+                <td class="field-name">text</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">原文一字不改</td>
+              </tr>
+              <tr>
+                <td class="field-name">sourceHtml</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">原文 HTML 副留底（同 PRDBlock，不参与 AI 处理）</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>Affect（跨段波及）</h4>
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">ref</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">人类可读描述："设计图·打赏面板"</td>
+              </tr>
+              <tr>
+                <td class="field-name">refType</td>
+                <td class="field-type">section | block | design<br>| tracking | external</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">被影响对象的类型</td>
+              </tr>
+              <tr>
+                <td class="field-name">refId</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">指向具体的 sectionId/blockId/designAnnoId</td>
+              </tr>
+              <tr>
+                <td class="field-name">detail</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">具体说明，如 "Message 输入区域 (M1)"</td>
+              </tr>
+              <tr style="background: var(--accent-bg);">
+                <td class="field-name accent">promptStrategy</td>
+                <td class="field-type">pre-emptive | on-arrival | both</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc"><span class="accent">v0.2</span> · 何时弹提示。缺省 on-arrival</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>样例：c1（删除"留言段"）</h4>
+<pre><code><span class="p">{</span>
+  <span class="key">"id"</span><span class="p">:</span> <span class="s">"c1"</span><span class="p">,</span>
+  <span class="key">"sectionId"</span><span class="p">:</span> <span class="s">"sec-3"</span><span class="p">,</span>
+  <span class="key">"type"</span><span class="p">:</span> <span class="s">"delete"</span><span class="p">,</span>
+  <span class="key">"priority"</span><span class="p">:</span> <span class="s">"high"</span><span class="p">,</span>
+  <span class="key">"label"</span><span class="p">:</span> <span class="s">"留言段"</span><span class="p">,</span>
+  <span class="key">"target"</span><span class="p">:</span> <span class="p">{</span> <span class="key">"blockId"</span><span class="p">:</span> <span class="s">"blk-3-message@a7f3"</span> <span class="p">},</span>
+  <span class="key">"payload"</span><span class="p">:</span> <span class="p">{</span> <span class="key">"type"</span><span class="p">:</span> <span class="s">"delete"</span> <span class="p">},</span>
+  <span class="key">"quotes"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="key">"source"</span><span class="p">:</span> <span class="s">"你的口头指示"</span><span class="p">,</span>
+      <span class="key">"sourceType"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span>
+      <span class="key">"text"</span><span class="p">:</span> <span class="s">"只做最小 MVP：充值 + 给作者打赏（不能附 Message）+ 流水列表"</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="key">"source"</span><span class="p">:</span> <span class="s">"5/9 会议纪要 · 第 8 条"</span><span class="p">,</span>
+      <span class="key">"sourceType"</span><span class="p">:</span> <span class="s">"meeting"</span><span class="p">,</span>
+      <span class="key">"text"</span><span class="p">:</span> <span class="s">"打赏附言 先不做"</span>
+    <span class="p">}</span>
+  <span class="p">],</span>
+  <span class="key">"affects"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="key">"ref"</span><span class="p">:</span> <span class="s">"设计图·打赏面板"</span><span class="p">,</span>
+      <span class="key">"refType"</span><span class="p">:</span> <span class="s">"design"</span><span class="p">,</span>
+      <span class="key">"refId"</span><span class="p">:</span> <span class="s">"design-anno-donate-panel"</span><span class="p">,</span>
+      <span class="key">"detail"</span><span class="p">:</span> <span class="s">"Message 输入区域 (M1)"</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="key">"ref"</span><span class="p">:</span> <span class="s">"埋点·donate_send_click"</span><span class="p">,</span>
+      <span class="key">"refType"</span><span class="p">:</span> <span class="s">"tracking"</span><span class="p">,</span>
+      <span class="key">"detail"</span><span class="p">:</span> <span class="s">"has_message 参数可能不再需要"</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></code></pre>
+
+          <h4>与 UI 的对应</h4>
+          <div class="ui-map">
+            <div class="ui-map-side">
+              <div class="side-label">数据</div>
+              <div class="side-content">
+                每个 <code>Change</code> 渲染为一张右栏卡片<br>
+                <code>quotes</code> 渲染为引用块<br>
+                <code>affects</code> 渲染为"可能波及"列表
+              </div>
+            </div>
+            <div class="ui-map-arrow">→</div>
+            <div class="ui-map-side">
+              <div class="side-label">UI</div>
+              <div class="side-content">
+                <strong>RightPanel</strong> · ChangeCard 组件<br>
+                正文区 · DiffBlock 视觉编码<br>
+                accept / reject / 讨论按钮
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     05 · GlobalChanges
+     ============================================================ -->
+<section id="global-changes">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-title">
+        <h2>GlobalChanges</h2>
+        <p class="section-subtitle">
+          全局变更。跟段内变更类似但 <code>target</code> 不同——
+          指向整段（section-out）、新增章节（new-section）、或跨多段（cross-section）。
+          全局先行模式专用。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <div class="schema-card">
+        <div class="schema-header">
+          <div class="schema-name">GlobalChange</div>
+          <span class="schema-tag immutable">不可变 · AI 产出</span>
+        </div>
+        <div class="schema-body">
+
+          <p class="text-secondary">
+            GlobalChange 几乎和 Change 一样，只在两个字段不同：
+          </p>
+
+          <table class="fields">
+            <thead>
+              <tr><th>字段</th><th>段内 Change</th><th>全局 GlobalChange</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">"c{n}"</td>
+                <td class="field-type">"g{n}"</td>
+              </tr>
+              <tr>
+                <td class="field-name">sectionId</td>
+                <td class="field-type">有</td>
+                <td class="field-type">无（被 scope + target 替代）</td>
+              </tr>
+              <tr>
+                <td class="field-name">scope</td>
+                <td class="field-type">无</td>
+                <td class="field-type">section-out | new-section | cross-section</td>
+              </tr>
+              <tr>
+                <td class="field-name">target</td>
+                <td class="field-type">{ blockId }</td>
+                <td class="field-type">3 种 kind（见下）</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>3 种 target.kind</h4>
+          <table class="fields">
+            <thead>
+              <tr><th>scope</th><th>target.kind</th><th>专属字段</th><th>用途</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">section-out</td>
+                <td class="field-name">section</td>
+                <td class="field-type">sectionId, sectionNum, sectionTitle</td>
+                <td class="field-desc">整章 OUT，如第 6 节内容打赏</td>
+              </tr>
+              <tr>
+                <td class="field-name">new-section</td>
+                <td class="field-name">new-section</td>
+                <td class="field-type">suggestedAfter, suggestedTitle, suggestedBlocks</td>
+                <td class="field-desc">新增整章，如"9. 异常处理"</td>
+              </tr>
+              <tr>
+                <td class="field-name">cross-section</td>
+                <td class="field-name">cross</td>
+                <td class="field-type">affectedSections: SectionId[]</td>
+                <td class="field-desc">跨段影响，如 take rate 跨段 TBD</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>样例：g1（第 6 节整章 OUT）</h4>
+<pre><code><span class="p">{</span>
+  <span class="key">"id"</span><span class="p">:</span> <span class="s">"g1"</span><span class="p">,</span>
+  <span class="key">"scope"</span><span class="p">:</span> <span class="s">"section-out"</span><span class="p">,</span>
+  <span class="key">"type"</span><span class="p">:</span> <span class="s">"delete"</span><span class="p">,</span>
+  <span class="key">"priority"</span><span class="p">:</span> <span class="s">"high"</span><span class="p">,</span>
+  <span class="key">"label"</span><span class="p">:</span> <span class="s">"第 6 节 · 内容打赏 整章 OUT"</span><span class="p">,</span>
+  <span class="key">"target"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="key">"kind"</span><span class="p">:</span> <span class="s">"section"</span><span class="p">,</span>
+    <span class="key">"sectionId"</span><span class="p">:</span> <span class="s">"sec-6"</span><span class="p">,</span>
+    <span class="key">"sectionNum"</span><span class="p">:</span> <span class="n">6</span><span class="p">,</span>
+    <span class="key">"sectionTitle"</span><span class="p">:</span> <span class="s">"内容打赏"</span>
+  <span class="p">},</span>
+  <span class="key">"payload"</span><span class="p">:</span> <span class="p">{</span> <span class="key">"type"</span><span class="p">:</span> <span class="s">"delete"</span> <span class="p">},</span>
+  <span class="key">"quotes"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="key">"source"</span><span class="p">:</span> <span class="s">"PRD 第 8 节 · 原标题"</span><span class="p">,</span>
+      <span class="key">"sourceType"</span><span class="p">:</span> <span class="s">"prd"</span><span class="p">,</span>
+      <span class="key">"text"</span><span class="p">:</span> <span class="s">"内容打赏（本次不做）"</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="key">"source"</span><span class="p">:</span> <span class="s">"5/9 会议纪要 · 第 6 条"</span><span class="p">,</span>
+      <span class="key">"sourceType"</span><span class="p">:</span> <span class="s">"meeting"</span><span class="p">,</span>
+      <span class="key">"text"</span><span class="p">:</span> <span class="s">"内容打赏、游戏内购 mvp 先不做"</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></code></pre>
+
+          <h4>与 UI 的对应</h4>
+          <div class="ui-map">
+            <div class="ui-map-side">
+              <div class="side-label">数据</div>
+              <div class="side-content">
+                每个 <code>GlobalChange</code> 渲染为<br>
+                · 全局视图的章节卡片 / 新章节卡片 / 跨段卡片<br>
+                · 右栏的 ChangeCard（复用 UI）
+              </div>
+            </div>
+            <div class="ui-map-arrow">→</div>
+            <div class="ui-map-side">
+              <div class="side-label">UI</div>
+              <div class="side-content">
+                <strong>GlobalView</strong> · SectionCard / NewSectionCard / CrossSectionItem<br>
+                <strong>RightPanel</strong> (isGlobal mode)
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     06 · DesignAnnotations
+     ============================================================ -->
+<section id="design-anno">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">06</div>
+      <div class="section-title">
+        <h2>DesignAnnotations</h2>
+        <p class="section-subtitle">
+          设计图标注。AI 拉取 Figma 设计稿后，根据段内 changes
+          自动在设计图上叠加红框 / 半透明蒙层 / 编号标记，并和 changes 双向关联。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <div class="schema-card">
+        <div class="schema-header">
+          <div class="schema-name">DesignAnnotation</div>
+          <span class="schema-tag immutable">不可变 · AI 产出</span>
+        </div>
+        <div class="schema-body">
+
+          <h4>顶层字段</h4>
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">"design-anno-{slug}"</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">标注 ID，如 <code>design-anno-donate-panel</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">relatedSectionIds</td>
+                <td class="field-type">SectionId[]</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">关联到哪些 PRD 段，如 ["sec-3"]</td>
+              </tr>
+              <tr>
+                <td class="field-name">designRef</td>
+                <td class="field-type">{ type, url, nodeId, ... }</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">设计稿来源（Figma 链接 + 节点 ID + 尺寸）</td>
+              </tr>
+              <tr>
+                <td class="field-name">markers</td>
+                <td class="field-type">DesignMarker[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">标注点列表</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>DesignMarker</h4>
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">"M{n}"</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">单图内编号，如 <code>M1</code>、<code>M2</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">type</td>
+                <td class="field-type">delete | add | modify</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">标注类型（与文字 diff 类型一致）</td>
+              </tr>
+              <tr>
+                <td class="field-name">linkedChangeIds</td>
+                <td class="field-type">ChangeId[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc"><strong>关键</strong>：关联的变更 ID（至少 1 个），用于图文双向联动</td>
+              </tr>
+              <tr>
+                <td class="field-name">bbox</td>
+                <td class="field-type">{ x, y, w, h }</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">在图片上的位置（像素坐标）</td>
+              </tr>
+              <tr>
+                <td class="field-name">source</td>
+                <td class="field-type">ai | user-adjusted</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">AI 自动定位 / 用户手动调整。layer 命名不规范时退化为人工调整</td>
+              </tr>
+              <tr>
+                <td class="field-name">layerName</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">Figma layer 名称（如可拿到），如 "donate_panel/message_input"</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>样例：打赏面板的 M1 标注</h4>
+<pre><code><span class="p">{</span>
+  <span class="key">"id"</span><span class="p">:</span> <span class="s">"design-anno-donate-panel"</span><span class="p">,</span>
+  <span class="key">"relatedSectionIds"</span><span class="p">:</span> <span class="p">[</span><span class="s">"sec-3"</span><span class="p">],</span>
+  <span class="key">"designRef"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="key">"type"</span><span class="p">:</span> <span class="s">"figma"</span><span class="p">,</span>
+    <span class="key">"url"</span><span class="p">:</span> <span class="s">"https://www.figma.com/design/I1S7GG..."</span><span class="p">,</span>
+    <span class="key">"nodeId"</span><span class="p">:</span> <span class="s">"13420-116923"</span><span class="p">,</span>
+    <span class="key">"width"</span><span class="p">:</span> <span class="n">375</span><span class="p">,</span>
+    <span class="key">"height"</span><span class="p">:</span> <span class="n">600</span>
+  <span class="p">},</span>
+  <span class="key">"markers"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="key">"id"</span><span class="p">:</span> <span class="s">"M1"</span><span class="p">,</span>
+      <span class="key">"type"</span><span class="p">:</span> <span class="s">"delete"</span><span class="p">,</span>
+      <span class="key">"linkedChangeIds"</span><span class="p">:</span> <span class="p">[</span><span class="s">"c1"</span><span class="p">],</span>
+      <span class="key">"bbox"</span><span class="p">:</span> <span class="p">{</span> <span class="key">"x"</span><span class="p">:</span> <span class="n">24</span><span class="p">,</span> <span class="key">"y"</span><span class="p">:</span> <span class="n">240</span><span class="p">,</span> <span class="key">"w"</span><span class="p">:</span> <span class="n">327</span><span class="p">,</span> <span class="key">"h"</span><span class="p">:</span> <span class="n">80</span> <span class="p">},</span>
+      <span class="key">"source"</span><span class="p">:</span> <span class="s">"ai"</span><span class="p">,</span>
+      <span class="key">"label"</span><span class="p">:</span> <span class="s">"Message 输入区域"</span><span class="p">,</span>
+      <span class="key">"layerName"</span><span class="p">:</span> <span class="s">"donate_panel/message_input"</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></code></pre>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">图文双向联动</div>
+            UI 操作 c1（accept/reject）会自动更新 M1 状态（pending → accepted → 绿色对勾），反之亦然。
+            通过 marker 的 <code>linkedChangeIds</code> 实现，类似数据库的外键 + 反向查询。
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     07 · ReviewState
+     ============================================================ -->
+<section id="review-state">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">07</div>
+      <div class="section-title">
+        <h2>ReviewState</h2>
+        <p class="section-subtitle">
+          唯一一份可变数据。记录用户的所有操作——accept / reject / undo / 讨论历史，
+          存浏览器 IndexedDB，关闭页面不丢失。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <div class="schema-card">
+        <div class="schema-header">
+          <div class="schema-name">ReviewState</div>
+          <span class="schema-tag mutable">可变 · 用户产出</span>
+        </div>
+        <div class="schema-body">
+
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">prdId</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">关联到哪份 PRD（IndexedDB 的 key）</td>
+              </tr>
+              <tr>
+                <td class="field-name">changeStatuses</td>
+                <td class="field-type">Record&lt;ChangeId, Status&gt;</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">每个 change 的当前状态：pending / accepted / rejected</td>
+              </tr>
+              <tr>
+                <td class="field-name">past</td>
+                <td class="field-type">StateSnapshot[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">undo 栈（上限 50 步）</td>
+              </tr>
+              <tr>
+                <td class="field-name">future</td>
+                <td class="field-type">StateSnapshot[]</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">redo 栈（上限 50 步）</td>
+              </tr>
+              <tr>
+                <td class="field-name">mode</td>
+                <td class="field-type">section | global</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">当前视图模式</td>
+              </tr>
+              <tr>
+                <td class="field-name">activeSectionId</td>
+                <td class="field-type">SectionId</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">段内模式当前段</td>
+              </tr>
+              <tr>
+                <td class="field-name">activeChangeId</td>
+                <td class="field-type">ChangeId</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">当前激活的变更（决定高亮 + 滚动目标）</td>
+              </tr>
+              <tr>
+                <td class="field-name">discussions</td>
+                <td class="field-type">Record&lt;ChangeId, Discussion[]&gt;</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">讨论历史，每个 change 可有多轮对话</td>
+              </tr>
+              <tr>
+                <td class="field-name">lastSavedAt</td>
+                <td class="field-type">ISO Date</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">最后保存时间（用于"X 秒前已保存"提示）</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>Discussion（讨论历史）</h4>
+          <table class="fields">
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">讨论唯一 ID</td>
+              </tr>
+              <tr>
+                <td class="field-name">changeId</td>
+                <td class="field-type">ChangeId</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">针对哪个变更</td>
+              </tr>
+              <tr>
+                <td class="field-name">userInput</td>
+                <td class="field-type">string</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">用户的意见 / 补充信息</td>
+              </tr>
+              <tr>
+                <td class="field-name">aiResponse</td>
+                <td class="field-type">{ newPayload?, message? }</td>
+                <td class="field-req"><span class="opt"></span></td>
+                <td class="field-desc">AI 基于用户输入重新生成的内容</td>
+              </tr>
+              <tr>
+                <td class="field-name">timestamp</td>
+                <td class="field-type">ISO Date</td>
+                <td class="field-req"><span class="req"></span></td>
+                <td class="field-desc">时间戳</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>存储位置</h4>
+          <div class="callout">
+            <div class="callout-title">IndexedDB · 数据库 prd-review · 表 review-states</div>
+            每份 PRD 一条记录，<code>prdId</code> 作为主键。关闭浏览器、断网都保留。
+            如果同一份 PRD 被多个用户评审，需要后端 API 同步，当前 v0.1 不支持。
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     08 · 变更生命周期
+     ============================================================ -->
+<section id="lifecycle">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">08</div>
+      <div class="section-title">
+        <h2>变更生命周期 / 重新生成机制</h2>
+        <p class="section-subtitle">
+          AI 产物批量不可变，但单点可改。本节明确 4 个修改入口、
+          状态流转、归档规则，以及如何保证 ReviewState 不被破坏。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <h3>4 个修改入口</h3>
+      <table class="fields">
+        <thead>
+          <tr><th>入口</th><th>触发方式</th><th>影响范围</th><th>对 ReviewState 的影响</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-name">单点讨论</td>
+            <td class="field-desc">change 卡片"讨论"按钮 → 输入意见 → AI 重新生成该 change</td>
+            <td class="field-desc">仅替换 1 个 change 的 <code>payload</code> 和 <code>quotes</code></td>
+            <td class="field-desc">原 change 的 status 重置为 pending（讨论历史保留）</td>
+          </tr>
+          <tr>
+            <td class="field-name">段内重新分诊</td>
+            <td class="field-desc">段标题旁"重新分诊"按钮 → 输入策略指示（如"拆得更细"）→ AI 重生 changes</td>
+            <td class="field-desc">该段所有 pending changes 被替换；accepted/rejected 的保留</td>
+            <td class="field-desc">被替换的 change 改为 <code>archived</code>，新 changes 全部 pending</td>
+          </tr>
+          <tr>
+            <td class="field-name">全局重新分诊</td>
+            <td class="field-desc">全局视图"重新分诊"按钮 → 全部 GlobalChanges 重生</td>
+            <td class="field-desc">仅影响 GlobalChanges，SectionChanges 不动</td>
+            <td class="field-desc">被替换的 global change 改为 archived</td>
+          </tr>
+          <tr>
+            <td class="field-name">用户手动新增</td>
+            <td class="field-desc">工具栏"+ 新增变更" → 用户描述 → AI 协助生成</td>
+            <td class="field-desc">在 SectionChanges 中追加，<code>origin='user-added'</code></td>
+            <td class="field-desc">新 change pending，其他不动</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>关键不变量</h3>
+      <div class="callout callout-green">
+        <div class="callout-title">PRDDocument 永远不重新生成</div>
+        PRD 内容树是所有 ID 引用的根锚点。它一旦生成就不再整份重生（除非用户上传新的 PRD 源文件，那是新的 prdId）。所有 change 的 blockId、所有 design marker 的 linkedChangeIds 都依赖 PRDDocument 的 ID 稳定。
+      </div>
+
+      <h3>ChangeStatus 状态流转</h3>
+      <div style="text-align: center; padding: 24px 0; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; margin: 16px 0;">
+        <div style="display: inline-flex; gap: 20px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px;">
+          <span style="padding: 8px 14px; background: var(--bg-subtle); border-radius: 6px; font-weight: 600;">pending</span>
+          <span style="color: var(--text-tertiary);">→</span>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span style="padding: 6px 12px; background: var(--green-bg); color: var(--green); border-radius: 6px; font-weight: 600;">accepted</span>
+            <span style="padding: 6px 12px; background: var(--red-bg); color: var(--red); border-radius: 6px; font-weight: 600;">rejected</span>
+          </div>
+          <span style="color: var(--text-tertiary);">→</span>
+          <span style="padding: 8px 14px; background: var(--bg-subtle); border-radius: 6px;">pending<br><span style="font-size: 10px; color: var(--text-tertiary);">(单卡片 undo)</span></span>
+        </div>
+        <div style="margin-top: 16px; display: inline-flex; gap: 16px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px;">
+          <span style="color: var(--text-tertiary);">任何状态</span>
+          <span style="color: var(--text-tertiary);">→</span>
+          <span style="padding: 6px 12px; background: var(--accent-bg); color: var(--accent); border-radius: 6px; font-weight: 600;">archived</span>
+          <span style="color: var(--text-tertiary); font-size: 11px;">（被重新分诊替换）</span>
+        </div>
+      </div>
+
+      <h3>RetriageRecord（重新分诊历史）</h3>
+      <p class="text-secondary small">
+        每次"段内重新分诊"或"全局重新分诊"，在 SectionChanges 或 GlobalChanges 中追加一条 RetriageRecord，记录用户给 AI 的指令、被归档的旧 change IDs、新生成的 change IDs。便于审计追溯。
+      </p>
+
+      <table class="fields">
+        <tbody>
+          <tr>
+            <td class="field-name">id</td>
+            <td class="field-type">string</td>
+            <td class="field-req"><span class="req"></span></td>
+            <td class="field-desc">记录唯一 ID</td>
+          </tr>
+          <tr>
+            <td class="field-name">timestamp</td>
+            <td class="field-type">ISO Date</td>
+            <td class="field-req"><span class="req"></span></td>
+            <td class="field-desc">分诊时间</td>
+          </tr>
+          <tr>
+            <td class="field-name">userInstruction</td>
+            <td class="field-type">string</td>
+            <td class="field-req"><span class="req"></span></td>
+            <td class="field-desc">用户给 AI 的指令原文</td>
+          </tr>
+          <tr>
+            <td class="field-name">archivedChangeIds</td>
+            <td class="field-type">ChangeId[]</td>
+            <td class="field-req"><span class="req"></span></td>
+            <td class="field-desc">被归档的旧 change IDs</td>
+          </tr>
+          <tr>
+            <td class="field-name">newChangeIds</td>
+            <td class="field-type">ChangeId[]</td>
+            <td class="field-req"><span class="req"></span></td>
+            <td class="field-desc">新生成的 change IDs</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>典型场景：拆分粒度调整</h3>
+      <div class="callout">
+        <div class="callout-title">场景</div>
+        AI 把"删除留言段"拆成了一个大 change c1，用户觉得应该按 UI 元素粒度拆成 4 个（c1' 删除输入框 / c2' 删除占位文案 / c3' 删除 10 条默认随机文案 / c4' 调整 padding）。
+      </div>
+
+      <ul class="tidy">
+        <li>用户点段标题旁"重新分诊"按钮</li>
+        <li>输入："拆得太粗了，希望按 UI 元素粒度拆"</li>
+        <li>AI 重读 PRDDocument + 用户指令，生成新的 changes（c1'-c4'）</li>
+        <li>原 c1 状态改为 <code>archived</code>，<code>archivedReason</code> 记录原因，<code>replacedBy: ['c1\'', 'c2\'', 'c3\'', 'c4\'']</code></li>
+        <li>新 c1'-c4' 全部 pending，<code>origin: 'ai-regenerated'</code></li>
+        <li>SectionChanges 的 <code>retriageHistory</code> 追加一条记录</li>
+        <li>UI 提示用户："4 个变更已重新生成，请重新 review"</li>
+      </ul>
+
+      <div class="callout callout-blue">
+        <div class="callout-title">为什么不直接删除旧 change</div>
+        归档而非删除：①保留审计链路（用户可以追溯"这个 change 是从哪个旧 change 拆出来的"）；②避免 ReviewState 中残留对已删除 change 的引用导致 UI 崩溃；③允许"回滚分诊"——如果新拆分也不理想，可以回到归档前的状态。
+      </div>
+
+      <h3>cascadePolicy（依赖连带处理）</h3>
+      <p class="text-secondary small">
+        当 change 标了 <code>dependsOn</code>，dependsOn 的状态变化时怎么处理：
+      </p>
+      <table class="fields">
+        <thead>
+          <tr><th>策略</th><th>行为</th><th>适用场景</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-name">silent</td>
+            <td class="field-desc">不做任何提示</td>
+            <td class="field-desc">弱依赖，用户自己判断</td>
+          </tr>
+          <tr>
+            <td class="field-name">prompt</td>
+            <td class="field-desc">弹窗询问"是否连带 undo/accept"<br><span class="text-tertiary small">缺省策略</span></td>
+            <td class="field-desc">大部分情况</td>
+          </tr>
+          <tr>
+            <td class="field-name">auto-undo</td>
+            <td class="field-desc">自动连带 undo（无提示直接执行）</td>
+            <td class="field-desc">强依赖，不连带会导致语义矛盾</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     09 · Block ID 策略
+     ============================================================ -->
+<section id="block-id">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">09</div>
+      <div class="section-title">
+        <h2>Block ID 策略 · 路径 + 短哈希</h2>
+        <p class="section-subtitle">
+          所有变更都通过 blockId 引用 PRD 内容。ID 必须既可读又稳定，
+          所以采用"语义化 slug + 内容哈希"的混合策略。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <h3>格式</h3>
+      <div style="text-align: center; padding: 32px 0; margin: 24px 0; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;">
+        <span class="id-pill" style="font-size: 18px; padding: 8px 16px;">
+          <span class="id-part">blk-</span><span class="id-part section">3</span><span class="id-sep">-</span><span class="id-part slug">message</span><span class="id-sep">@</span><span class="id-part hash">a7f3</span>
+        </span>
+        <div style="display: flex; justify-content: space-around; margin-top: 24px; font-size: 12px;">
+          <div>
+            <div style="font-family: 'JetBrains Mono', monospace; color: var(--blue); font-weight: 600;">3</div>
+            <div class="text-tertiary small">段序号</div>
+          </div>
+          <div>
+            <div style="font-family: 'JetBrains Mono', monospace; color: var(--accent); font-weight: 600;">message</div>
+            <div class="text-tertiary small">语义化 slug<br>（从内容生成）</div>
+          </div>
+          <div>
+            <div style="font-family: 'JetBrains Mono', monospace; color: var(--green); font-weight: 600;">a7f3</div>
+            <div class="text-tertiary small">4 字符哈希<br>（基于完整内容）</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>生成规则</h3>
+      <ul class="tidy">
+        <li><strong>段序号</strong>取自 PRD 原章节编号</li>
+        <li><strong>Slug</strong> 从该块的文本提取英文/数字字符，转 kebab-case，最多 24 字符。纯中文块退化为 <code>block</code></li>
+        <li><strong>Hash</strong> 是基于 <code>${section}-${slug}-${content}</code> 计算的 DJB2 短哈希，4 字符 base36，足够区分同段内同 slug 的不同块</li>
+      </ul>
+
+      <h3>稳定性保证</h3>
+      <div class="two-col">
+        <div>
+          <div class="callout callout-green">
+            <div class="callout-title">什么不变</div>
+            ✓ 块内容不变 → ID 不变<br>
+            ✓ 章节序号不变 → ID 不变<br>
+            ✓ 块在 PRD 中的位置变化（被移动） → ID 不变<br>
+            ✓ 同一份 PRD 跑多次解析 → 同样的 ID
+          </div>
+        </div>
+        <div>
+          <div class="callout" style="border-color: var(--red-border); background: var(--red-bg);">
+            <div class="callout-title" style="color: var(--red);">什么会变</div>
+            ✗ 块内容修改（即使一个字） → ID 变<br>
+            ✗ 章节编号调整（如插入新章节） → ID 变<br>
+            ✗ 跨大版本（v1 → v2）可能改 slug 规则
+          </div>
+        </div>
+      </div>
+
+      <h3>示例</h3>
+      <table class="fields">
+        <thead>
+          <tr><th>原文</th><th>生成的 Block ID</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>第 3 节 · "Donate" 按钮段落</td>
+            <td><span class="id-pill"><span class="id-part">blk-</span><span class="id-part section">3</span><span class="id-sep">-</span><span class="id-part slug">donate</span><span class="id-sep">@</span><span class="id-part hash">b3c1</span></span></td>
+          </tr>
+          <tr>
+            <td>第 3 节 · "留言（可选）"</td>
+            <td><span class="id-pill"><span class="id-part">blk-</span><span class="id-part section">3</span><span class="id-sep">-</span><span class="id-part slug">message</span><span class="id-sep">@</span><span class="id-part hash">a7f3</span></span></td>
+          </tr>
+          <tr>
+            <td>第 7 节 · 风控规则纯中文段</td>
+            <td><span class="id-pill"><span class="id-part">blk-</span><span class="id-part section">7</span><span class="id-sep">-</span><span class="id-part slug">block</span><span class="id-sep">@</span><span class="id-part hash">f2e8</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     09 · 一致性校验
+     ============================================================ -->
+<section id="consistency">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">10</div>
+      <div class="section-title">
+        <h2>Bundle 一致性校验</h2>
+        <p class="section-subtitle">
+          5 份数据加载后，进入 UI 前必须做跨文件引用完整性检查。
+          错误一律拦截，不能让 UI 跑崩了才发现。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <h3>校验项</h3>
+
+      <table class="fields">
+        <thead>
+          <tr><th>规则</th><th>错误时</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-desc"><strong>引用完整性</strong><br>每个 Change 的 <code>target.blockId</code> 必须在 PRDDocument 中存在</td>
+            <td class="field-desc"><span class="mono small accent">"Change c3 references unknown block: blk-3-xxxxx@yyyy"</span></td>
+          </tr>
+          <tr>
+            <td class="field-desc"><strong>依赖完整性</strong><br>每个 Change 的 <code>dependsOn</code> 必须指向同 bundle 内真实存在的 change</td>
+            <td class="field-desc"><span class="mono small accent">"Change c6 depends on unknown change: c99"</span></td>
+          </tr>
+          <tr>
+            <td class="field-desc"><strong>设计关联</strong><br>每个 DesignMarker 的 <code>linkedChangeIds</code> 必须指向真实存在的 change</td>
+            <td class="field-desc"><span class="mono small accent">"DesignMarker M1 links to unknown change: c99"</span></td>
+          </tr>
+          <tr>
+            <td class="field-desc"><strong>全局段引用</strong><br>每个 GlobalChange (kind=section) 的 <code>sectionId</code> 必须在 PRDDocument 中存在</td>
+            <td class="field-desc"><span class="mono small accent">"GlobalChange g1 references unknown section: sec-99"</span></td>
+          </tr>
+          <tr>
+            <td class="field-desc"><strong>原文依据非空</strong><br>每个 Change 的 <code>quotes</code> 数组长度 ≥ 1</td>
+            <td class="field-desc"><span class="mono small accent">Zod 验证拦截："quotes: 每个 change 必须至少有 1 条原文依据"</span></td>
+          </tr>
+          <tr>
+            <td class="field-desc"><strong>Schema 版本一致</strong><br>所有文件的 <code>schemaVersion</code> 必须匹配</td>
+            <td class="field-desc"><span class="mono small accent">"Schema version mismatch: prd is 0.1, changes is 0.2"</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="callout-title">实现位置</div>
+        Schema 文件中导出的 <code>validateBundle(bundle)</code> 函数，返回错误列表（空数组表示通过）。在 UI 加载完所有 JSON 后立刻调用，错误时显示加载失败页面并列出错误。
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     10 · 完整数据流
+     ============================================================ -->
+<section id="dataflow">
+  <div class="container">
+    <header class="section-header">
+      <div class="section-num">11</div>
+      <div class="section-title">
+        <h2>完整数据流时序</h2>
+        <p class="section-subtitle">
+          从用户上传 PRD 到完成评审、导出最终文档的完整流程。
+        </p>
+      </div>
+    </header>
+
+    <div class="content" style="margin-left: 80px;">
+
+      <table class="fields">
+        <thead>
+          <tr><th style="width: 60px;">阶段</th><th>动作</th><th>产出 / 状态变更</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-name accent">1</td>
+            <td class="field-desc">用户上传 PRD（PDF/MD/飞书链接）+ 设计稿 Figma 链接 + 辅助材料</td>
+            <td class="field-desc">原始文件进入处理队列</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">2</td>
+            <td class="field-desc">AI 解析 PRD → 生成 PRDDocument 结构化树</td>
+            <td class="field-desc mono small">prd.json (不可变)</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">3</td>
+            <td class="field-desc">AI 分诊（识别 3 态）→ 生成 SectionChanges + GlobalChanges</td>
+            <td class="field-desc mono small">changes-sec*.json + global-changes.json</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">4</td>
+            <td class="field-desc">AI 调 Figma MCP 拉设计稿 → 自动定位 → 生成 DesignAnnotations</td>
+            <td class="field-desc mono small">design-anno.json</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">5</td>
+            <td class="field-desc">UI 加载 4 份 JSON → <code>validateBundle()</code> 一致性校验</td>
+            <td class="field-desc">校验失败 → 显示错误页 / 通过 → 进入下一步</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">6</td>
+            <td class="field-desc">UI 从 IndexedDB 读取 ReviewState（如果存在）</td>
+            <td class="field-desc">恢复上次进度 / 创建空状态</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">7</td>
+            <td class="field-desc">用户操作（accept / reject / undo / 讨论）</td>
+            <td class="field-desc">实时更新 ReviewState，每次操作后异步写 IndexedDB</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">8</td>
+            <td class="field-desc">用户讨论触发 AI 重新生成单个 change</td>
+            <td class="field-desc">SectionChanges 中该 change 被替换（这是唯一例外，AI 产出可被部分修改）</td>
+          </tr>
+          <tr>
+            <td class="field-name accent">9</td>
+            <td class="field-desc">用户点"导出" → 工具生成最终文档</td>
+            <td class="field-desc mono small">prd-final.md (含修改痕迹)<br>prd-final-clean.md (给 AI 喂用例)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-green" style="margin-top: 32px;">
+        <div class="callout-title">关键不变量</div>
+        无论用户如何操作，AI 一次性产出的 PRDDocument / GlobalChanges / DesignAnnotations 三份数据始终不变（讨论例外，且只影响 SectionChanges 中的单个 change）。
+        这保证了任何阶段都可以"回到原始 AI 建议"。
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Footer
+     ============================================================ -->
+<footer>
+  <div class="container">
+    <p>
+      <span class="mono">PRD-Review-Schema-Spec · v0.1 · 草案</span>
+    </p>
+    <p style="margin-top: 8px;">
+      配套文件：<span class="mono">PRD-Review-Schema.ts</span>（TypeScript 类型 + Zod validators）·
+      <span class="mono">PRD-Review-Demo.jsx</span>（UI 原型）
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll for TOC links
+  document.querySelectorAll('.toc-list a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
